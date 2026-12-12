@@ -4,8 +4,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-# COVID-19 Data Analysis and Visualization
-# Run: python main.py
 
 DATA_DIR = Path(".")
 GRAPH_DIR = DATA_DIR / "graphs"
@@ -36,7 +34,6 @@ def load_data(filename):
     df = pd.read_csv(DATA_DIR / filename)
     if "Country/Region" not in df.columns:
         raise ValueError(f"{filename} does not have the expected 'Country/Region' column.")
-    # JHU files have four location columns followed by date columns.
     date_columns = list(df.columns[4:])
     if not date_columns:
         raise ValueError(f"No date columns found in {filename}.")
@@ -47,7 +44,6 @@ def make_global_chart(confirmed, deaths, recovered, dates):
     global_deaths = deaths[dates].sum()
     global_recovered = recovered[dates].sum()
 
-    # Convert JHU date labels into dates for a cleaner chart.
     date_index = pd.to_datetime(dates, format="%m/%d/%y", errors="coerce")
     chart_data = pd.DataFrame({
         "Date": date_index,
@@ -97,7 +93,6 @@ def make_deaths_chart(deaths, dates):
     plt.close()
 
 def make_correlation_heatmap(confirmed, deaths, recovered, dates):
-    # Compare latest cumulative totals by country. This is descriptive, not causal.
     c = confirmed.groupby("Country/Region")[dates[-1]].sum().rename("Confirmed")
     d = deaths.groupby("Country/Region")[dates[-1]].sum().rename("Deaths")
     r = recovered.groupby("Country/Region")[dates[-1]].sum().rename("Recovered")
@@ -119,7 +114,6 @@ def main():
     deaths, _ = load_data("deaths.csv")
     recovered, _ = load_data("recovered.csv")
 
-    # Keep the same date columns across files in case the source changes.
     dates = [date for date in dates if date in deaths.columns and date in recovered.columns]
     if not dates:
         raise ValueError("The three CSV files do not share date columns.")
